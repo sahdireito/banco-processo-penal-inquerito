@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Questões OAB — Processo Penal: Inquérito Policial</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1eb;min-height:100vh;padding:2rem 1rem;color:#1a1a1a}
+.page-header{max-width:780px;margin:0 auto 2rem}
+.tema-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;background:#1a4a1a;color:#fff;border-radius:5px;padding:4px 12px;margin-bottom:.75rem}
+.page-title{font-size:26px;font-weight:800;color:#1a1a1a;line-height:1.2;margin-bottom:.4rem}
+.page-sub{font-size:14px;color:#888}
+.score-bar{max-width:780px;margin:0 auto 1.5rem;background:#fff;border-radius:12px;padding:1rem 1.5rem;display:flex;align-items:center;gap:1.5rem;box-shadow:0 1px 6px rgba(0,0,0,.06);flex-wrap:wrap}
+.score-item{text-align:center}
+.score-num{font-size:22px;font-weight:800;color:#1a1a1a;line-height:1}
+.score-label{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.score-num.acertos{color:#3B6D11}.score-num.erros{color:#A32D2D}
+.progress-wrap{flex:1;min-width:120px}
+.progress-track{background:#ede9e0;border-radius:99px;height:8px;overflow:hidden}
+.progress-fill{background:#1a4a1a;height:8px;border-radius:99px;transition:width .4s ease;width:0}
+.progress-label{font-size:12px;color:#aaa;margin-top:4px}
+.nav-wrap{max-width:780px;margin:0 auto 1.5rem;display:flex;flex-wrap:wrap;gap:6px}
+.nav-btn{width:38px;height:38px;border-radius:8px;border:1.5px solid #ddd;background:#fff;font-size:13px;font-weight:600;color:#888;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.nav-btn:hover{border-color:#4a8a4a;color:#1a4a1a}
+.nav-btn.active{border-color:#1a4a1a;background:#1a4a1a;color:#fff}
+.nav-btn.correto{border-color:#639922;background:#EAF3DE;color:#3B6D11}
+.nav-btn.errado{border-color:#E24B4A;background:#FCEBEB;color:#A32D2D}
+.container{max-width:780px;margin:0 auto}
+.q-card{background:#fff;border-radius:16px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,.07);display:none;animation:fadeIn .2s ease}
+.q-card.visible{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.q-num{font-size:12px;font-weight:700;background:#e6f4e6;color:#1a4a1a;border-radius:5px;padding:4px 10px}
+.q-exame{font-size:12px;color:#aaa}
+.q-titulo{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:1rem;line-height:1.35}
+.enunciado{font-size:14px;line-height:1.8;color:#444;border-left:3px solid #1a4a1a;padding:.875rem 1rem;margin-bottom:1.25rem;background:#faf9f7;border-radius:0 8px 8px 0}
+.comando{font-size:14px;font-weight:700;color:#1a4a1a;margin-bottom:1rem}
+.alternativas{display:flex;flex-direction:column;gap:9px;margin-bottom:1.25rem}
+.alt-btn{display:flex;align-items:flex-start;gap:13px;background:#f8f7f4;border:1.5px solid #e5e2d9;border-radius:10px;padding:13px 15px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .1s;width:100%;font-family:inherit}
+.alt-btn:hover:not(:disabled){border-color:#4a8a4a;background:#e6f4e6;transform:translateX(2px)}
+.alt-btn:disabled{cursor:default}
+.alt-letter{font-size:12px;font-weight:700;color:#aaa;width:22px;height:22px;min-width:22px;border-radius:50%;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s}
+.alt-text{font-size:14px;line-height:1.65;color:#333}
+.alt-btn.correct{background:#EAF3DE;border-color:#639922}
+.alt-btn.correct .alt-letter{background:#639922;border-color:#639922;color:#fff}
+.alt-btn.correct .alt-text{color:#27500A;font-weight:600}
+.alt-btn.wrong{background:#FCEBEB;border-color:#E24B4A}
+.alt-btn.wrong .alt-letter{background:#E24B4A;border-color:#E24B4A;color:#fff}
+.alt-btn.wrong .alt-text{color:#791F1F}
+.feedback{display:none;border-radius:10px;padding:1rem 1.25rem;font-size:14px;line-height:1.75;margin-bottom:1rem}
+.feedback.show{display:block}
+.feedback.acerto{background:#EAF3DE;border:1px solid #97C459;color:#27500A}
+.feedback.erro{background:#FCEBEB;border:1px solid #F09595;color:#791F1F}
+.fundamento-box{display:none;border-radius:10px;padding:1rem 1.25rem;font-size:13px;line-height:1.8;color:#0d2a0d;border-left:3px solid #1a4a1a;background:#e6f4e6;margin-bottom:1rem}
+.fundamento-box.show{display:block}
+.fundamento-box h4{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#1a4a1a;margin-bottom:.6rem}
+.caqui-box{display:none;border-radius:10px;padding:1rem 1.25rem;font-size:13px;line-height:1.8;color:#5a3e00;border-left:3px solid #e8a000;background:#fff8e6;margin-bottom:1rem}
+.caqui-box.show{display:block}
+.caqui-box h4{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#b87300;margin-bottom:.6rem}
+.card-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:.5rem}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:transparent;border:1.5px solid #ddd;border-radius:8px;padding:7px 16px;font-size:13px;font-family:inherit;color:#666;cursor:pointer;transition:all .15s;display:none}
+.btn.show{display:inline-flex;align-items:center;gap:5px}
+.btn.verde{border-color:#4a8a4a;color:#1a4a1a}.btn.verde:hover{background:#e6f4e6}
+.btn.caqui{border-color:#e8a000;color:#b87300}.btn.caqui:hover{background:#fff8e6}
+.btn:hover{border-color:#1a4a1a;color:#1a4a1a}
+.status-text{font-size:12px;color:#aaa;font-style:italic}
+.pagination{display:flex;align-items:center;justify-content:space-between;margin-top:1.5rem;gap:10px}
+.pg-btn{background:#fff;border:1.5px solid #ddd;border-radius:9px;padding:9px 20px;font-size:14px;font-weight:600;font-family:inherit;color:#555;cursor:pointer;transition:all .15s}
+.pg-btn:hover{border-color:#1a4a1a;color:#1a4a1a}
+.pg-btn:disabled{opacity:.3;cursor:default}
+.pg-btn.primary{background:#1a4a1a;border-color:#1a4a1a;color:#fff}
+.pg-btn.primary:hover{background:#112f11}
+.pg-info{font-size:13px;color:#aaa}
+@media(max-width:600px){body{padding:1rem .75rem}.q-card{padding:1.25rem}.page-title{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="page-header">
+  <span class="tema-badge">📌 Banco de Questões OAB — Processo Penal</span>
+  <h1 class="page-title">Processo Penal — Inquérito Policial</h1>
+  <p class="page-sub">10 questões — Exames de Ordem 2011 a 2026</p>
+</div>
+<div class="score-bar">
+  <div class="score-item"><div class="score-num" id="sc-total">0</div><div class="score-label">Respondidas</div></div>
+  <div class="score-item"><div class="score-num acertos" id="sc-acertos">0</div><div class="score-label">Acertos</div></div>
+  <div class="score-item"><div class="score-num erros" id="sc-erros">0</div><div class="score-label">Erros</div></div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">0 de 10 respondidas</div>
+  </div>
+</div>
+<div class="nav-wrap" id="nav-wrap"></div>
+<div class="container" id="questions-container"></div>
+<div class="container">
+  <div class="pagination">
+    <button class="pg-btn" id="btn-prev" onclick="navPage(-1)">← Anterior</button>
+    <span class="pg-info" id="pg-info">1 de 10</span>
+    <button class="pg-btn primary" id="btn-next" onclick="navPage(1)">Próxima →</button>
+  </div>
+</div>
+<script>
+const QUESTOES = [
+  {num:1, exame:"XLVI Exame — 2026", titulo:"Acesso do Advogado aos Autos do Inquérito Policial", enunciado:"Anderson está sendo investigado pela prática do crime de extorsão mediante sequestro. Depois da quebra dos sigilos bancário e fiscal, a polícia efetuou o indiciamento de Anderson, sendo certo que não existia mais nenhuma diligência pendente. A defesa de Anderson requereu o acesso aos autos da investigação, que foi negado pelo Delegado de Polícia, com o argumento da inquisitividade e do sigilo do inquérito policial. O Juiz também negou o acesso afirmando que o inquérito é sigiloso e continha extratos bancários e fiscais.", comando:"Assinale a opção que indica, corretamente, o argumento que você, na condição de advogado(a), deve usar no recurso para garantir o acesso ao inquérito.", gabarito:"D", alt:{"A": "O princípio do in dubio pro reo.", "B": "O direito absoluto de acessar o inquérito, em qualquer hipótese, como consectário da ampla defesa.", "C": "O princípio da publicidade, que deve ser aplicado tanto na fase de investigação quanto na fase processual.", "D": "É direito do advogado regularmente constituído ter acesso às diligências já documentadas, somado ao fato de não existir nenhuma diligência pendente."}, fb:{"A": "Incorreta. O in dubio pro reo é princípio para apreciação de provas na fase processual — não diz respeito ao direito de acesso ao inquérito.", "B": "Incorreta. O direito de acesso não é absoluto — pode ser restringido quanto a diligências em andamento e não documentadas.", "C": "Incorreta. O fundamento correto é a Súmula Vinculante 14 do STF e o art. 7º, XIV, do EOAB — não o princípio da publicidade.", "D": "Correta! Súmula Vinculante 14 do STF: é direito do defensor ter acesso amplo aos elementos de prova JÁ DOCUMENTADOS. No caso, Anderson já foi indiciado e não há diligências pendentes — tudo está documentado. O sigilo não pode ser oposto ao advogado constituído quanto a provas já formalizadas."}, fund:"Súmula Vinculante 14 do STF: é direito do defensor, no interesse do representado, ter acesso amplo aos elementos de prova já documentados em procedimento investigatório. Art. 7º, XIV, EOAB: o advogado pode examinar autos de investigação, mesmo sigilosa, após indiciamento.", caqui:"A chave desta questão é a distinção entre o que já está documentado e o que está em andamento. Documentado = advogado acessa. Em andamento e não documentado = pode ser sigiloso. Aqui Anderson já foi indiciado e não há diligências pendentes. O sigilo serve para proteger a investigação, não para esconder provas já formalizadas do advogado constituído."},
+  {num:2, exame:"XXXVIII Exame — 2023", titulo:"Recurso Contra o Indeferimento de Instauração do Inquérito Policial", enunciado:"Flávia foi acompanhada por você, na qualidade de advogado(a), à presença da Autoridade Policial, para noticiar a prática dos crimes de apropriação indébita e fraude processual supostamente praticados por seu ex-marido, descrevendo a prática do crime, fornecendo os dados qualificativos completos do suposto autor do fato, apresentando rol de testemunhas e anexando documentação pertinente à materialidade delitiva e aos indícios de autoria. O Delegado de Polícia Civil, após cinco dias da confecção do registro da ocorrência, sem que tenha sido praticado nenhum ato para a verificação da procedência das informações, despachou nos autos pelo indeferimento da instauração do Inquérito Policial e determinou a suspensão do procedimento.", comando:"Nesse caso, você deve", gabarito:"C", alt:{"A": "Requerer a remessa dos autos ao Ministério Público para que se manifeste, uma vez que o Delegado de Polícia não possui poderes para arquivar o procedimento.", "B": "Requerer a remessa dos autos ao Juízo para que se manifeste, uma vez que o Delegado de Polícia não possui poderes para arquivar o procedimento.", "C": "Apresentar recurso para a Chefia de Polícia para que se manifeste sobre o indeferimento da instauração do Inquérito Policial.", "D": "Apresentar recurso ao Ministério Público para que se manifeste sobre o indeferimento da instauração do Inquérito Policial."}, fb:{"A": "Incorreta. Não se trata de arquivamento de inquérito já instaurado — é indeferimento de instauração. O recurso correto é à Chefia de Polícia.", "B": "Incorreta. O juiz não é a autoridade competente para esse recurso administrativo.", "C": "Correta! Art. 5º, §2º, CPP: do despacho que indeferir o requerimento de abertura de inquérito caberá recurso para o chefe de Polícia.", "D": "Incorreta. O Ministério Público não é o destinatário desse recurso administrativo específico. A alternativa D seria adequada para arquivamento de inquérito já instaurado — não para indeferimento de instauração."}, fund:"Art. 5º, §2º, CPP: do despacho que indeferir o requerimento de abertura de inquérito caberá recurso para o chefe de Polícia.", caqui:"Duas situações completamente diferentes que a banca adora misturar: (1) Delegado negou INSTAURAR o inquérito = recurso à Chefia de Polícia. (2) Inquérito foi instaurado e arquivado = envolve MP. Aqui o inquérito nem foi instaurado — o Delegado recusou abrir. O recurso vai para o chefe dele, não para o MP nem para o juiz."},
+  {num:3, exame:"XXXII Exame — 2021", titulo:"Desarquivamento do Inquérito Policial por Provas Novas", enunciado:"Após concluído inquérito policial para apurar a prática do crime de homicídio em desfavor de Jonas, o Ministério Público requereu o seu arquivamento por falta de justa causa, pois não conseguiu identificar o(s) autor(es) do delito, o que restou devidamente homologado pelo juiz competente. Um mês após o arquivamento do inquérito policial, uma testemunha, que não havia sido anteriormente identificada, compareceu à delegacia de polícia alegando possuir informações quanto ao autor do homicídio de Jonas.", comando:"Diante da notícia de existência de novas provas aptas a identificar o autor do crime, você deverá esclarecer aos familiares da vítima que o órgão ministerial", gabarito:"D", alt:{"A": "Poderá promover o desarquivamento do inquérito, pois a decisão de arquivamento não faz coisa julgada material independentemente de seu fundamento.", "B": "Não poderá promover o desarquivamento do inquérito, pois a decisão de arquivamento é imutável na presente hipótese.", "C": "Não poderá promover o desarquivamento do inquérito, pois se trata de mera notícia, inexistindo efetivamente qualquer prova nova quanto à autoria do delito.", "D": "Poderá promover o desarquivamento do inquérito, pois a decisão de arquivamento fez apenas coisa julgada formal no caso concreto."}, fb:{"A": "Incorreta. Há hipóteses em que o arquivamento faz coisa julgada material — como atipicidade do fato ou extinção da punibilidade. Por isso a afirmação de que nunca faz coisa julgada material é errada.", "B": "Incorreta. O arquivamento por falta de autoria/provas não é imutável — admite reabertura com provas novas.", "C": "Incorreta. O comparecimento de testemunha inédita pode sim configurar prova nova para fins de desarquivamento.", "D": "Correta! Arquivamento por falta de autoria/provas = coisa julgada apenas formal. Surge prova nova = pode desarquivar. A testemunha inédita constitui elemento novo apto a justificar a reabertura da investigação."}, fund:"Art. 18, CPP + Súmula 524, STF: arquivado o inquérito policial, não pode a ação penal ser iniciada sem novas provas. O arquivamento por insuficiência de provas faz apenas coisa julgada formal — admite reabertura com novas provas.", caqui:"O arquivamento de inquérito tem dois sabores: (1) Por falta de provas ou autoria = coisa julgada FORMAL = pode reabrir com prova nova. (2) Por atipicidade ou extinção da punibilidade = coisa julgada MATERIAL = não pode reabrir. Aqui o caso é falta de autoria — coisa julgada formal. Testemunha inédita = prova nova = pode desarquivar."},
+  {num:4, exame:"XXVII Exame — 2018", titulo:"Denúncia Anônima, Identificação Criminal e Atos Investigatórios", enunciado:"Após receber denúncia anônima, por meio de disque-denúncia, de grave crime de estupro com resultado morte que teria sido praticado por Lauro, 19 anos, na semana pretérita, a autoridade policial, de imediato, instaura inquérito policial para apurar a suposta prática delitiva. Lauro é chamado à Delegacia e apresenta sua identidade recém-obtida; em seguida, é realizada sua identificação criminal, com colheita de digitais e fotografias. Em que pese não ter sido encontrado o cadáver até aquele momento das investigações, a autoridade policial, para resguardar a prova, pretende colher material sanguíneo do indiciado Lauro para fins de futuro confronto, além de desejar realizar, com base nas declarações de uma testemunha presencial localizada, uma reprodução simulada dos fatos; no entanto, Lauro se recusa tanto a participar da reprodução simulada quanto a permitir a colheita de seu material sanguíneo. É, ainda, realizado o reconhecimento de Lauro por uma testemunha após ser-lhe mostrada a fotografia dele, sem que fossem colocadas imagens de outros indivíduos com características semelhantes.", comando:"Ao ser informado sobre os fatos, na defesa do interesse de seu cliente, o(a) advogado(a) de Lauro, sob o ponto de vista técnico, deverá alegar que", gabarito:"A", alt:{"A": "O inquérito policial não poderia ser instaurado, de imediato, com base em denúncia anônima isoladamente, sendo exigida a realização de diligências preliminares para confirmar as informações iniciais.", "B": "O indiciado não poderá ser obrigado a fornecer seu material sanguíneo para a autoridade policial, ainda que seja possível constrangê-lo a participar da reprodução simulada dos fatos, independentemente de sua vontade.", "C": "O vício do inquérito policial, no que tange ao reconhecimento de pessoa, invalida a ação penal como um todo, ainda que baseada em outros elementos informativos, e não somente no ato viciado.", "D": "A autoridade policial, como regra, deverá identificar criminalmente o indiciado, ainda que civilmente identificado, por meio de processo datiloscópico, mas não poderia fazê-lo por fotografias."}, fb:{"A": "Correta! Denúncia anônima isolada não autoriza instauração imediata de inquérito. A jurisprudência consolidada do STF e STJ exige diligências preliminares para verificar a plausibilidade das informações antes de formalizar a investigação.", "B": "Incorreta. O investigado não pode ser compelido a participar da reprodução simulada dos fatos também — o princípio nemo tenetur se detegere protege contra autoincriminação em ambos os casos.", "C": "Incorreta. O vício no reconhecimento contamina apenas o ato viciado, não automaticamente toda a ação penal baseada em outros elementos probatórios independentes.", "D": "Incorreta. A identificação criminal pode se dar por processo datiloscópico E por fotografias — ambos são permitidos pela Lei 12.037/2009."}, fund:"Art. 5º, §3º, CPP + jurisprudência STF/STJ: denúncia anônima não autoriza instauração imediata de inquérito — exige diligências preliminares. Lei 12.037/2009: identificação criminal pode incluir coleta de dados biométricos e fotografias. Princípio nemo tenetur se detegere: ninguém é obrigado a produzir prova contra si mesmo.", caqui:"Denúncia anônima = ponto de partida, nunca certidão de nascimento do inquérito. O Delegado deve primeiro verificar se as informações têm alguma consistência (diligências preliminares) e só depois instaurar formalmente. A banca também testa o princípio nemo tenetur se detegere: o investigado não pode ser forçado a participar de reprodução simulada NEM a fornecer material biológico."},
+  {num:5, exame:"XVII Exame — 2015", titulo:"Prova Nova e Desarquivamento do Inquérito Policial", enunciado:"No dia 01/04/2014, Natália recebeu cinco facadas em seu abdômen, golpes estes que foram a causa eficiente de sua morte. Para investigar a autoria do delito, foi instaurado inquérito policial e foram realizadas diversas diligências. Mesmo após todas essas medidas, não foi possível obter indícios suficientes de autoria, razão pela qual o inquérito policial foi arquivado pela autoridade judiciária por falta de justa causa, em 06/10/2014, após manifestação nesse sentido da autoridade policial e do Ministério Público. Ocorre que, em 05/01/2015, a mãe de Natália encontrou, entre os bens da filha que ainda guardava, uma carta escrita por Bruno, ex-namorado de Natália, em 30/03/2014, em que ele afirmava que ela teria 24 horas para retomar o relacionamento amoroso ou deveria arcar com as consequências. A referida carta foi encaminhada para a autoridade policial.", comando:"Nesse caso,", gabarito:"B", alt:{"A": "Nada poderá ser feito, pois o arquivamento do inquérito policial fez coisa julgada material.", "B": "A carta escrita por Bruno pode ser considerada prova nova e justificar o desarquivamento do inquérito pela autoridade competente.", "C": "Nada poderá ser feito, pois a carta escrita antes do arquivamento não pode ser considerada prova nova.", "D": "Pela falta de justa causa, o arquivamento poderia ter sido determinado diretamente pela autoridade policial, independentemente de manifestação do Ministério Público ou do juiz."}, fb:{"A": "Incorreta. Arquivamento por insuficiência de provas faz apenas coisa julgada formal — não material. Novas provas permitem reabertura.", "B": "Correta! Prova nova não é aquela criada após o arquivamento, mas aquela DESCONHECIDA até então. A carta existia antes do arquivamento, mas só foi descoberta depois — é prova nova em sentido jurídico. Justifica o desarquivamento.", "C": "Incorreta. O que importa é quando o elemento se tornou CONHECIDO, não quando foi produzido. Carta desconhecida = prova nova.", "D": "Incorreta. A autoridade policial não pode arquivar inquérito — art. 17, CPP. O arquivamento sempre depende de manifestação do MP e controle judicial."}, fund:"Art. 18, CPP + Súmula 524, STF: arquivamento por insuficiência de provas = coisa julgada formal. Prova nova (anteriormente desconhecida) = pode desarquivar. Art. 17, CPP: autoridade policial não pode arquivar inquérito.", caqui:"Prova nova não é necessariamente uma prova criada depois do arquivamento — é uma prova DESCONHECIDA até então. A carta de Bruno existia antes, mas ninguém sabia dela. Ela é prova nova. Pense assim: se o elemento era desconhecido e muda o panorama, é prova nova para fins de desarquivamento. Data de criação não importa — data de descoberta, sim."},
+  {num:6, exame:"XVI Exame — 2015", titulo:"Características do Inquérito Policial", enunciado:"O inquérito policial pode ser definido como um procedimento investigatório prévio, cuja principal finalidade é a obtenção de indícios para que o titular da ação penal possa propô-la contra o suposto autor da infração penal.", comando:"Sobre o tema, assinale a afirmativa correta.", gabarito:"D", alt:{"A": "A exigência de indícios de autoria e materialidade para oferecimento de denúncia torna o inquérito policial um procedimento indispensável.", "B": "O despacho que indeferir o requerimento de abertura de inquérito policial é irrecorrível.", "C": "O inquérito policial é inquisitivo, logo o defensor não poderá ter acesso aos elementos informativos que nele constem, ainda que já documentados.", "D": "A autoridade policial, ainda que convencida da inexistência do crime, não poderá mandar arquivar os autos do inquérito já instaurado."}, fb:{"A": "Incorreta. O inquérito policial é DISPENSÁVEL — a denúncia pode ser oferecida com base em outros elementos informativos (peças de informação, TCO etc.).", "B": "Incorreta. Cabe recurso à Chefia de Polícia, nos termos do art. 5º, §2º, do CPP. O despacho não é irrecorrível.", "C": "Incorreta. O caráter inquisitivo não impede o acesso do advogado aos elementos já documentados — Súmula Vinculante 14 do STF garante esse acesso.", "D": "Correta! Art. 17, CPP: a autoridade policial não poderá mandar arquivar autos de inquérito. Mesmo convencida da inexistência do crime, deve remeter os autos ao MP para que este decida."}, fund:"Art. 17, CPP: autoridade policial não pode arquivar inquérito. Art. 5º, §2º, CPP: cabe recurso à Chefia de Polícia do indeferimento de instauração. Súmula Vinculante 14, STF: advogado acessa provas já documentadas.", caqui:"O inquérito policial tem quatro características que formam o acrônimo EIFD: Escrito, Inquisitório, Formal e Dispensável. A banca adora transformar Dispensável em Indispensável. E tem mais uma regra clássica: Delegado NÃO arquiva. Pode instaurar, diligenciar, indiciar — mas arquivar é com o MP (e controle judicial). Sempre."},
+  {num:7, exame:"XII Exame — 2013", titulo:"Instauração do Inquérito Policial — Alternativa INCORRETA", enunciado:"Quanto ao inquérito policial, assinale a afirmativa INCORRETA.", comando:"Assinale a afirmativa INCORRETA.", gabarito:"C", alt:{"A": "O inquérito policial poderá ser instaurado de ofício pela Autoridade Policial nos crimes persequíveis por ação penal pública incondicionada.", "B": "O inquérito, nos crimes em que a ação pública depender de representação, não poderá ser iniciado sem ela.", "C": "Nos crimes de ação penal privada, não caberá instauração de inquérito policial, mas sim a lavratura de termo circunstanciado.", "D": "O inquérito policial, mesmo nos crimes hediondos, poderá ser dispensável para o oferecimento de denúncia."}, fb:{"A": "Correta (não é o gabarito). Nos crimes de ação penal pública incondicionada, o Delegado pode instaurar o inquérito de ofício.", "B": "Correta (não é o gabarito). Nos crimes de ação pública condicionada, a representação é condição indispensável para instaurar o inquérito.", "C": "INCORRETA — este é o gabarito. Nos crimes de ação penal privada, o inquérito policial PODE sim ser instaurado, mediante requerimento do ofendido (art. 5º, §5º, CPP). O TCO é cabível apenas para infrações de menor potencial ofensivo — não é substituto universal do inquérito nos crimes de ação privada.", "D": "Correta (não é o gabarito). O inquérito é sempre dispensável — o MP pode oferecer denúncia com base em outros elementos informativos, independentemente da gravidade do crime."}, fund:"Art. 5º, §§ 4º e 5º, CPP: nos crimes de ação privada, o inquérito pode ser instaurado a requerimento do ofendido. Art. 5º, §4º: nos crimes de ação pública condicionada, não se procederá sem representação. O TCO (art. 69 da Lei 9.099/95) é apenas para infrações de menor potencial ofensivo.", caqui:"Atenção ao enunciado — a questão pede a INCORRETA. A pegadinha está na alternativa C: afirma que nos crimes de ação privada não cabe inquérito. Errado! Cabe sim — o ofendido pode requerer. O TCO não substitui o inquérito em crimes de ação privada graves. TCO é para infrações de menor potencial ofensivo (pena máxima até 2 anos)."},
+  {num:8, exame:"VIII Exame — 2012", titulo:"Características do Inquérito Policial — Alternativa que NÃO é característica", enunciado:"Um Delegado de Polícia determina a instauração de inquérito policial para apurar a prática do crime de receptação, supostamente praticado por José. Com relação ao inquérito policial, assinale a afirmativa que NÃO constitui sua característica.", comando:"Assinale a afirmativa que não constitui sua característica.", gabarito:"C", alt:{"A": "Escrito.", "B": "Inquisitório.", "C": "Indispensável.", "D": "Formal."}, fb:{"A": "É característica — o inquérito é escrito (art. 9º, CPP).", "B": "É característica — o inquérito é inquisitório (não há contraditório pleno nessa fase).", "C": "NÃO é característica — este é o gabarito. O inquérito é DISPENSÁVEL. O MP pode oferecer denúncia com base em outros elementos informativos suficientes.", "D": "É característica — o inquérito é formal, seguindo o rito legal previsto no CPP."}, fund:"Arts. 9º e 12, CPP: o inquérito é escrito e formal. A natureza inquisitória decorre da ausência de contraditório pleno. A dispensabilidade decorre da possibilidade de o MP oferecer denúncia com base em outras peças de informação.", caqui:"Memoriza: EIFD = Escrito, Inquisitório, Formal, Dispensável. Se aparecer Indispensável na prova, é o erro. Se aparecer Contraditório, é o erro (o inquérito é inquisitório, sem contraditório pleno). Essa questão é simples mas tem pegado muitos candidatos que confundem dispensável com indispensável."},
+  {num:9, exame:"V Exame — 2011", titulo:"Sigilo do Inquérito Policial e Súmula Vinculante nº 14 do STF", enunciado:"Tendo em vista o enunciado da Súmula Vinculante nº 14 do Supremo Tribunal Federal, quanto ao sigilo do inquérito policial, é correto afirmar que a autoridade policial poderá negar ao advogado", comando:"Assinale a afirmativa correta.", gabarito:"D", alt:{"A": "A vista dos autos, sempre que entender pertinente.", "B": "A vista dos autos, somente quando o suspeito tiver sido indiciado formalmente.", "C": "Do indiciado que esteja atuando com procuração o acesso aos depoimentos prestados pelas vítimas, se entender pertinente.", "D": "O acesso aos elementos de prova que ainda não tenham sido documentados no procedimento investigatório."}, fb:{"A": "Incorreta. O Delegado não pode negar o acesso por mera conveniência — o direito do advogado é garantido pela Súmula Vinculante 14.", "B": "Incorreta. O direito de acesso não depende do indiciamento formal — o advogado pode acessar os elementos documentados mesmo antes do indiciamento.", "C": "Incorreta. Depoimentos já documentados devem ser franqueados à defesa — não podem ser negados por discricionariedade do Delegado.", "D": "Correta! Súmula Vinculante 14: a restrição ao acesso só é válida para elementos AINDA NÃO DOCUMENTADOS no procedimento. Diligências em andamento e não formalizadas podem permanecer sigilosas."}, fund:"Súmula Vinculante 14, STF: o defensor tem direito de acesso aos elementos JÁ DOCUMENTADOS. A restrição possível é apenas para diligências em andamento e não documentadas, quando houver comprovado risco à investigação.", caqui:"A Súmula Vinculante 14 cria uma linha divisória clara: o que está nos autos e documentado = advogado acessa. O que ainda não foi documentado (diligência em andamento) = pode ser negado. O Delegado não pode negar por vontade própria — só negar o que ainda não virou papel nos autos. Depoimentos de vítimas já colhidos = documentados = tem que liberar."},
+  {num:10, exame:"IV Exame — 2011", titulo:"Disposições do CPP sobre o Inquérito Policial", enunciado:"Acerca das disposições contidas na Lei Processual sobre o Inquérito Policial, assinale a alternativa correta.", comando:"Assinale a alternativa correta.", gabarito:"C", alt:{"A": "Nos crimes de ação privada, a autoridade policial poderá proceder a inquérito a requerimento de qualquer pessoa do povo que tiver conhecimento da existência de infração penal.", "B": "Do despacho que indeferir o requerimento de abertura de inquérito caberá recurso para o tribunal competente.", "C": "Para verificar a possibilidade de haver a infração sido praticada de determinado modo, a autoridade policial poderá proceder à reprodução simulada dos fatos, desde que esta não contrarie a moralidade ou a ordem pública.", "D": "A autoridade policial poderá mandar arquivar autos de inquérito."}, fb:{"A": "Incorreta. Nos crimes de ação privada, o inquérito depende de requerimento do OFENDIDO ou de seu representante legal — não de qualquer pessoa do povo.", "B": "Incorreta. O recurso do indeferimento de instauração do inquérito é para a Chefia de Polícia (art. 5º, §2º, CPP) — não para o tribunal.", "C": "Correta! Art. 7º, CPP: a reprodução simulada dos fatos (reconstituição) é expressamente prevista, desde que não contrarie a moralidade ou a ordem pública. Atenção: o investigado NÃO pode ser obrigado a participar (princípio nemo tenetur se detegere).", "D": "Incorreta. Art. 17, CPP: a autoridade policial NÃO pode arquivar autos de inquérito. Essa é uma regra absoluta no CPP."}, fund:"Art. 7º, CPP: reprodução simulada dos fatos, respeitados moralidade e ordem pública. Art. 5º, §5º, CPP: ação privada depende de requerimento do ofendido. Art. 5º, §2º, CPP: recurso do indeferimento vai à Chefia de Polícia. Art. 17, CPP: Delegado não arquiva.", caqui:"Essa questão exige conhecimento de quatro regras diferentes do CPP. A mais clássica é a D — Delegado não arquiva inquérito. Nunca. Mas a correta é a C: a reconstituição (reprodução simulada) está prevista no art. 7º do CPP, com o limite de não contrariar moralidade e ordem pública. Detalhe: o investigado pode se recusar a participar — nemo tenetur se detegere."},
+];
+
+let current=0;
+const estado=Array(QUESTOES.length).fill(null);
+
+function init(){
+  const nav=document.getElementById('nav-wrap');
+  const container=document.getElementById('questions-container');
+  QUESTOES.forEach((q,i)=>{
+    const nb=document.createElement('button');
+    nb.className='nav-btn'+(i===0?' active':'');
+    nb.textContent=i+1;nb.onclick=()=>goTo(i);nb.id='nav-'+i;
+    nav.appendChild(nb);
+    const card=document.createElement('div');
+    card.className='q-card'+(i===0?' visible':'');card.id='card-'+i;
+    card.innerHTML=buildCard(q,i);container.appendChild(card);
+  });
+  updatePagination();updateScore();
+}
+
+function buildCard(q,i){
+  const alts=Object.entries(q.alt).map(([l,t])=>`<button class="alt-btn" onclick="responder(${i},'${l}',this)" data-letra="${l}"><span class="alt-letter">${l}</span><span class="alt-text">${t}</span></button>`).join('');
+  return `<div class="q-header"><span class="q-num">Questão ${q.num}</span>${q.exame?`<span class="q-exame">${q.exame}</span>`:''}</div>
+    <h2 class="q-titulo">${q.titulo}</h2>
+    <div class="enunciado">${q.enunciado}</div>
+    <p class="comando">${q.comando}</p>
+    <div class="alternativas" id="alts-${i}">${alts}</div>
+    <div class="feedback" id="fb-${i}"></div>
+    <div class="fundamento-box" id="fund-${i}"><h4>📖 Fundamento legal</h4>${q.fund}</div>
+    <div class="caqui-box" id="caqui-${i}"><h4>🍊 Explicação didática do Professor Caqui</h4>${q.caqui}</div>
+    <div class="card-actions"><div class="btn-group">
+      <button class="btn verde" id="btn-fund-${i}" onclick="toggleFund(${i})">Ver fundamento legal</button>
+      <button class="btn caqui" id="btn-caqui-${i}" onclick="toggleCaqui(${i})">Explicação do Prof. Caqui</button>
+      <button class="btn" id="btn-reset-${i}" onclick="resetQ(${i})">↺ Tentar novamente</button>
+    </div><span class="status-text" id="status-${i}"></span></div>`;
+}
+
+function responder(idx,letra,btn){
+  if(estado[idx]!==null)return;
+  estado[idx]=letra;
+  const q=QUESTOES[idx];
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.letra===q.gabarito)b.classList.add('correct');
+    if(b.dataset.letra===letra&&letra!==q.gabarito)b.classList.add('wrong');
+  });
+  const acertou=letra===q.gabarito;
+  const fb=document.getElementById('fb-'+idx);
+  fb.className='feedback show '+(acertou?'acerto':'erro');
+  fb.innerHTML=`<strong>${acertou?'✓ Correta!':'✗ Incorreta.'}</strong> ${q.fb[letra]}`;
+  document.getElementById('status-'+idx).textContent=acertou?'Acerto!':'Gabarito: '+q.gabarito;
+  document.getElementById('btn-reset-'+idx).className='btn show';
+  document.getElementById('btn-fund-'+idx).className='btn verde show';
+  document.getElementById('btn-caqui-'+idx).className='btn caqui show';
+  const navBtn=document.getElementById('nav-'+idx);
+  navBtn.classList.remove('active');navBtn.classList.add(acertou?'correto':'errado');
+  if(idx===current)navBtn.classList.add('active');
+  updateScore();
+}
+
+function toggleFund(idx){
+  const box=document.getElementById('fund-'+idx);
+  const btn=document.getElementById('btn-fund-'+idx);
+  const v=box.classList.contains('show');
+  box.className=v?'fundamento-box':'fundamento-box show';
+  btn.textContent=v?'Ver fundamento legal':'Ocultar fundamento';
+}
+
+function toggleCaqui(idx){
+  const box=document.getElementById('caqui-'+idx);
+  const btn=document.getElementById('btn-caqui-'+idx);
+  const v=box.classList.contains('show');
+  box.className=v?'caqui-box':'caqui-box show';
+  btn.textContent=v?'Explicação do Prof. Caqui':'Ocultar explicação';
+}
+
+function resetQ(idx){
+  estado[idx]=null;
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b=>{b.disabled=false;b.className='alt-btn';});
+  document.getElementById('fb-'+idx).className='feedback';
+  document.getElementById('fund-'+idx).className='fundamento-box';
+  document.getElementById('btn-fund-'+idx).className='btn verde';
+  document.getElementById('btn-fund-'+idx).textContent='Ver fundamento legal';
+  document.getElementById('caqui-'+idx).className='caqui-box';
+  document.getElementById('btn-caqui-'+idx).className='btn caqui';
+  document.getElementById('btn-caqui-'+idx).textContent='Explicação do Prof. Caqui';
+  document.getElementById('btn-reset-'+idx).className='btn';
+  document.getElementById('status-'+idx).textContent='';
+  document.getElementById('nav-'+idx).className='nav-btn'+(idx===current?' active':'');
+  updateScore();
+}
+
+function goTo(idx){
+  document.getElementById('card-'+current).classList.remove('visible');
+  document.getElementById('nav-'+current).classList.remove('active');
+  current=idx;
+  document.getElementById('card-'+current).classList.add('visible');
+  document.getElementById('nav-'+current).classList.add('active');
+  updatePagination();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function navPage(dir){const next=current+dir;if(next>=0&&next<QUESTOES.length)goTo(next);}
+
+function updatePagination(){
+  document.getElementById('pg-info').textContent=(current+1)+' de '+QUESTOES.length;
+  document.getElementById('btn-prev').disabled=current===0;
+  document.getElementById('btn-next').disabled=current===QUESTOES.length-1;
+}
+
+function updateScore(){
+  const respondidas=estado.filter(e=>e!==null).length;
+  const acertos=estado.filter((e,i)=>e===QUESTOES[i].gabarito).length;
+  const erros=respondidas-acertos;
+  document.getElementById('sc-total').textContent=respondidas;
+  document.getElementById('sc-acertos').textContent=acertos;
+  document.getElementById('sc-erros').textContent=erros;
+  const pct=Math.round((respondidas/QUESTOES.length)*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=respondidas+' de '+QUESTOES.length+' respondidas';
+}
+
+init();
+</script>
+</body>
+</html>
